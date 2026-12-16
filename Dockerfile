@@ -2,7 +2,7 @@
 # compiling in the image keeps run-local.sh and the release job free of a separate build step.
 # Both stages pinned by digest so a base update is a commit, and an unchanged release still rebuilds for
 # it (§7.8); Dependabot moves the digests
-FROM golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e AS build
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS build
 WORKDIR /src
 
 COPY go.mod go.sum* ./
