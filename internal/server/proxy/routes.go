@@ -57,6 +57,7 @@ var coreProxiedRoutes = []string{
 	"GET /api/v1/workspaces/{workspaceId}/statistics/weekdays",
 
 	"GET /api/v1/users/current",
+	"GET /api/v1/icons",
 }
 
 var mokImporterProxiedRoutes = []string{"POST /api/v1/workspaces/{workspaceId}/import"}
