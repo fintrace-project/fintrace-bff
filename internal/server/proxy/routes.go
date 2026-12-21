@@ -33,6 +33,7 @@ var coreProxiedRoutes = []string{
 
 	"GET /api/v1/workspaces/{workspaceId}/categories",
 	"POST /api/v1/workspaces/{workspaceId}/categories",
+	"POST /api/v1/workspaces/{workspaceId}/categories/tree",
 	"GET /api/v1/workspaces/{workspaceId}/categories/{categoryId}",
 	"PUT /api/v1/workspaces/{workspaceId}/categories/{categoryId}",
 	"DELETE /api/v1/workspaces/{workspaceId}/categories/{categoryId}",
