@@ -75,6 +75,14 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.mod
 
+      - name: Core's spec at the pinned version
+        if: steps.decide.outputs.build == 'true'
+        run: |
+          version="$(sed -n 's/^coreApiVersion=//p' core-api.properties)"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/core-openapi.json" \
+            "https://github.com/fintrace-project/fintrace-core/releases/download/v$version/openapi.json"
+          echo "CORE_OPENAPI=$RUNNER_TEMP/core-openapi.json" >> "$GITHUB_ENV"
+
       # The tag is what gets deployed, so it is tested here too rather than trusted from CI.
       - name: Test
         if: steps.decide.outputs.build == 'true'

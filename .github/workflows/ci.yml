@@ -33,6 +33,13 @@ jobs:
         with:
           version: latest
 
+      - name: Core's spec at the pinned version
+        run: |
+          version="$(sed -n 's/^coreApiVersion=//p' core-api.properties)"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/core-openapi.json" \
+            "https://github.com/fintrace-project/fintrace-core/releases/download/v$version/openapi.json"
+          echo "CORE_OPENAPI=$RUNNER_TEMP/core-openapi.json" >> "$GITHUB_ENV"
+
       - name: Test
         run: go test -race ./...
 
