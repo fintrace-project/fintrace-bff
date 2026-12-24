@@ -125,6 +125,41 @@ func TestProxyForwardsTheCallIntact(t *testing.T) {
 	}
 }
 
+// Core reckons "today" and "now" in the caller's zone, so each route that takes one must hand it on as sent.
+func TestTheCallersZoneReachesCoreAsSent(t *testing.T) {
+	const query = "granularity=MONTH&timeZone=America%2FNew_York"
+	checked := 0
+	for _, pattern := range coreProxiedRoutes {
+		method, _, _ := strings.Cut(pattern, " ")
+		takesZone := strings.Contains(pattern, "/statistics/") ||
+			method == http.MethodPost && (strings.HasSuffix(pattern, "/accounts") || strings.HasSuffix(pattern, "/balance-anchors"))
+		if !takesZone {
+			continue
+		}
+		checked++
+		t.Run(pattern, func(t *testing.T) {
+			core := newFakeCore(t, noContent)
+			mux := http.NewServeMux()
+			RegisterCoreRoutes(mux, stubBearer, NewProxy(core.url, http.DefaultTransport, testConfig()))
+			method, path := requestFor(pattern)
+
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, httptest.NewRequest(method, path+"?"+query, nil))
+
+			if rec.Code != http.StatusNoContent {
+				t.Fatalf("status = %d, want Core's %d", rec.Code, http.StatusNoContent)
+			}
+			if got := core.only(t).query; got != query {
+				t.Errorf("Core got query %q, want %q", got, query)
+			}
+		})
+	}
+	// Seven statistics reads, account and anchor creation
+	if checked != 9 {
+		t.Errorf("%d routes take the zone, want 9", checked)
+	}
+}
+
 func TestProxyJoinsTheTargetsBasePath(t *testing.T) {
 	tests := []struct {
 		name string

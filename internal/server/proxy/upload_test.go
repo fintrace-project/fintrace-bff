@@ -94,6 +94,51 @@ func TestUploadReachesTheImporterIntact(t *testing.T) {
 	}
 }
 
+// The importer reads the dump in the caller's zone, sent as a form part beside the file.
+func TestTheCallersZoneReachesTheImporterBesideTheDump(t *testing.T) {
+	mux, importer := newImporterMux(t, noContent)
+	body := &bytes.Buffer{}
+	mw := multipart.NewWriter(body)
+	if err := mw.WriteField("timeZone", "America/New_York"); err != nil {
+		t.Fatal(err)
+	}
+	part, err := mw.CreateFormFile("file", "dump.mok")
+	if err == nil {
+		_, err = io.WriteString(part, "SQLite format 3\x00")
+	}
+	if err == nil {
+		err = mw.Close()
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, importPath, body)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("status = %d, want the importer's %d", rec.Code, http.StatusNoContent)
+	}
+	parts := map[string]string{}
+	mr := multipart.NewReader(strings.NewReader(importer.only(t).body), mw.Boundary())
+	for {
+		p, err := mr.NextPart()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("the importer got an unreadable form: %v", err)
+		}
+		content, _ := io.ReadAll(p)
+		parts[p.FormName()] = string(content)
+	}
+	if parts["timeZone"] != "America/New_York" || parts["file"] != "SQLite format 3\x00" || len(parts) != 2 {
+		t.Errorf("the importer got parts %q, want the zone and the dump", parts)
+	}
+}
+
 func TestUploadIsStreamedNotBuffered(t *testing.T) {
 	const chunk = 256 << 10
 	firstChunkArrived := make(chan struct{})
