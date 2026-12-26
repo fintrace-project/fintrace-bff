@@ -1,7 +1,8 @@
-# Moves the Dockerfile's pinned base digests when their tags are republished (§7.8). A major version — a
-# new JDK, Node or Alpine line — is a decision, not a weekly bump
+# A major version is a decision, not a weekly bump. The actions' majors are let through: they are pinned
+# by major, so there is no other update
 version: 2
 updates:
+  # Moves the Dockerfile's pinned base digests when their tags are republished (§7.8)
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -11,3 +12,21 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [ "version-update:semver-major" ]
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
+    groups:
+      opentelemetry:
+        patterns: [ "go.opentelemetry.io/*" ]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
