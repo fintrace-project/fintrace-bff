@@ -1,6 +1,7 @@
 package server
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"io"
@@ -19,10 +20,16 @@ import (
 )
 
 const healthzPath = "/healthz"
+const assetLinksPath = "/.well-known/assetlinks.json"
 const authSignInPath = "/auth/login"
 const authCallbackPath = "/auth/callback"
 const authSessionStatePath = "/auth/session"
 const authSignOutPath = "/auth/logout"
+
+// Android reads it to let the mobile app open this host's sign-in link; the fingerprint is its release key's.
+//
+//go:embed assetlinks.json
+var assetLinks []byte
 
 type Authenticator interface {
 	SignIn(http.ResponseWriter, *http.Request)
@@ -44,6 +51,7 @@ func RoutesHandler(
 
 	// Registered routes
 	registerHealth(mux)
+	registerAssetLinks(mux)
 	registerAuth(mux, auth)
 	registerNotFound(mux)
 	proxy.RegisterWebRoutes(mux, proxies.Web)
@@ -106,6 +114,16 @@ func registerHealth(mux *http.ServeMux) {
 	}
 
 	mux.HandleFunc(path, healthzHandler)
+	slog.Info("route registered", "pattern", path)
+}
+
+func registerAssetLinks(mux *http.ServeMux) {
+	const path = http.MethodGet + " " + assetLinksPath
+	mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		_, _ = w.Write(assetLinks)
+	})
 	slog.Info("route registered", "pattern", path)
 }
 

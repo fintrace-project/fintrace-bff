@@ -17,6 +17,7 @@ Written in Go, on the standard library's HTTP server and proxy.
 | --- | --- |
 | `/auth/login`, `/callback`, `/session`, `/logout` | the BFF itself |
 | `/healthz` | the BFF itself |
+| `/.well-known/assetlinks.json` | the BFF itself: lets Android open the mobile app's sign-in link |
 | `/api/v1/…` (listed routes) | [`fintrace-core`](https://github.com/fintrace-project/fintrace-core) |
 | `POST /api/v1/workspaces/{id}/import` | [`fintrace-mok-importer`](https://github.com/fintrace-project/fintrace-mok-importer) |
 | everything else, `GET` only | [`fintrace-web`](https://github.com/fintrace-project/fintrace-web) |
