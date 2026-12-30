@@ -16,8 +16,8 @@ import (
 	"github.com/go-jose/go-jose/v4"
 )
 
-// An ML-DSA key: a kty jwkset does not support, which it must skip rather than fail the set on.
-const unsupportedJWK = `{"kty":"AKP","kid":"pq-key","alg":"ML-DSA-44","pub":"AAAA"}`
+// A made-up kty: jwkset does not support it, and must skip the key rather than fail the set on it.
+const unsupportedJWK = `{"kty":"UNKNOWN","kid":"unknown-key","alg":"UNKNOWN"}`
 
 type fakeJWKS struct {
 	srv     *httptest.Server
