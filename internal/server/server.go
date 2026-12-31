@@ -160,7 +160,7 @@ func registerAuthSignOut(mux *http.ServeMux, auth Authenticator) {
 
 func registerNotFound(mux *http.ServeMux) {
 	notFound := func(w http.ResponseWriter, r *http.Request) {
-		httperr.Write(w, r, http.StatusNotFound, httperr.NotFound, "no such route")
+		httperr.Write(w, r, http.StatusNotFound, httperr.RouteNotFound, "no such route")
 	}
 	for _, path := range []string{"/api/", "/auth/"} {
 		mux.HandleFunc(path, notFound)

@@ -16,7 +16,7 @@ const (
 	UpstreamTimeout     Code = "UPSTREAM_TIMEOUT"
 	UploadTooLarge      Code = "UPLOAD_TOO_LARGE"
 	InvalidToken        Code = "INVALID_TOKEN"
-	NotFound            Code = "NOT_FOUND"
+	RouteNotFound       Code = "ROUTE_NOT_FOUND"
 )
 
 type body struct {

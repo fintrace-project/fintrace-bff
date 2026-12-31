@@ -181,8 +181,8 @@ func TestWebUINeverAnswersForAPIOrAuth(t *testing.T) {
 				t.Fatalf("status = %d, want 404", rec.Code)
 			}
 			var body struct{ Code string }
-			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Code != "NOT_FOUND" {
-				t.Errorf("body %q, want problem+json with code NOT_FOUND", rec.Body.String())
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Code != "ROUTE_NOT_FOUND" {
+				t.Errorf("body %q, want problem+json with code ROUTE_NOT_FOUND", rec.Body.String())
 			}
 			if calls := web.received(); len(calls) != 0 {
 				t.Errorf("the web UI received %+v, want nothing", calls)
